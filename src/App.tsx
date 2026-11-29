@@ -154,21 +154,21 @@ function StudentExperience({
   };
 
   return (
-    <div className="relative min-h-screen text-slate-900 dark:text-slate-100 pb-20 md:pb-10">
+    <div className="relative min-h-screen text-slate-900 dark:text-slate-100 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-10">
       <EducationalBackground />
 
       {/* Student Top Bar: 3 zones */}
       <header className="sticky top-0 z-30 border-b border-emerald-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-6xl xl:max-w-7xl items-center justify-between gap-3 sm:gap-6 lg:gap-8 px-3.5 py-2.5 sm:px-6">
           <button
             type="button"
             onClick={() => navigate('/student/dashboard')}
-            className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-w-0 truncate text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white cursor-pointer"
           >
             {copy.brand}
           </button>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-xs md:text-sm font-medium text-slate-600 dark:text-slate-300">
             <button
               type="button"
               onClick={() => navigate('/student/dashboard')}
@@ -227,10 +227,10 @@ function StudentExperience({
       </header>
 
       {/* Student Sub-Toolbar */}
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 pt-5 sm:px-6">
-        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-          <GraduationCap className="h-4 w-4" />
-          <span>
+      <div className="mx-auto flex max-w-6xl xl:max-w-7xl flex-wrap items-center justify-between gap-3 px-3.5 pt-4 sm:pt-5 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+          <GraduationCap className="h-4 w-4 shrink-0" />
+          <span className="truncate">
             {language === 'ar'
               ? 'مساحة الطالب · التعلّم الموجّه'
               : 'Espace Élève · Apprentissage guidé'}
@@ -283,7 +283,7 @@ function StudentExperience({
       </div>
 
       {/* Student Content */}
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-6xl xl:max-w-7xl px-3.5 py-5 sm:px-6 sm:py-6">
         {isCourses && (
           <StudentCoursesView
             onPracticeCourse={handlePracticeCourse}
@@ -339,7 +339,7 @@ function StudentExperience({
       {/* Mobile Bottom Navigation (Student Only) */}
       <nav
         aria-label="Student mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 grid h-16 grid-cols-4 items-center border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 grid min-h-16 grid-cols-4 items-center border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 px-1 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
       >
         <button
           type="button"
@@ -421,16 +421,16 @@ function ParentExperience({
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-12 transition-colors duration-200">
       {/* Executive Parent Top Bar: 3 zones */}
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl xl:max-w-7xl items-center justify-between gap-3 sm:gap-6 lg:gap-8 px-3.5 py-2.5 sm:py-3 sm:px-6">
           <button
             type="button"
             onClick={() => navigate('/parent/dashboard')}
-            className="text-lg font-extrabold tracking-tight text-indigo-950 dark:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-w-0 truncate text-base sm:text-lg font-extrabold tracking-tight text-indigo-950 dark:text-white cursor-pointer"
           >
             {copy.parentBrand}
           </button>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-xs md:text-sm font-medium text-slate-600 dark:text-slate-300">
             <a
               href="#overview"
               className="hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors whitespace-nowrap shrink-0"
@@ -460,10 +460,10 @@ function ParentExperience({
       </header>
 
       {/* Parent Sub-Toolbar */}
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 pt-5 sm:px-6">
-        <div className="flex items-center gap-2 text-xs font-semibold text-indigo-700 dark:text-indigo-400">
-          <ShieldCheck className="h-4 w-4" />
-          <span>
+      <div className="mx-auto flex max-w-6xl xl:max-w-7xl flex-wrap items-center justify-between gap-3 px-3.5 pt-4 sm:pt-5 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-indigo-700 dark:text-indigo-400">
+          <ShieldCheck className="h-4 w-4 shrink-0" />
+          <span className="truncate">
             {language === 'ar'
               ? 'حساب ولي الأمر · المتابعة فقط'
               : 'Compte Parent · Suivi uniquement'}
@@ -515,7 +515,32 @@ function ParentExperience({
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      {/* Mobile Section Jump Bar (Parent Only) */}
+      <nav
+        aria-label="Parent quick sections"
+        className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-3.5 pt-3 pb-1 md:hidden"
+      >
+        <a
+          href="#overview"
+          className="inline-flex min-h-[38px] items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0"
+        >
+          {copy.parentNavOverview}
+        </a>
+        <a
+          href="#children"
+          className="inline-flex min-h-[38px] items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0"
+        >
+          {copy.parentNavChildren}
+        </a>
+        <a
+          href="#notifications"
+          className="inline-flex min-h-[38px] items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0"
+        >
+          {copy.parentNavNotifications}
+        </a>
+      </nav>
+
+      <main className="mx-auto max-w-6xl xl:max-w-7xl px-3.5 py-5 sm:px-6 sm:py-6">
         <ParentDashboard />
       </main>
     </div>

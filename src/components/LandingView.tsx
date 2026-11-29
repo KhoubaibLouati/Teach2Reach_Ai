@@ -31,14 +31,14 @@ export function LandingView() {
     <div className="relative min-h-screen text-slate-900 dark:text-slate-100">
       <EducationalBackground />
 
-      {/* Top Bar Contract: 3 zones separated by gap-8 */}
+      {/* Top Bar Contract: 3 zones */}
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3 sm:px-6">
-          <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0">
+        <div className="mx-auto flex max-w-6xl xl:max-w-7xl items-center justify-between gap-3 sm:gap-6 lg:gap-8 px-3.5 py-2.5 sm:py-3 sm:px-6">
+          <span className="min-w-0 truncate text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
             {copy.brand}
           </span>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-xs md:text-sm font-medium text-slate-600 dark:text-slate-300">
             <a
               href="#method"
               className="hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
@@ -60,16 +60,20 @@ export function LandingView() {
           </nav>
 
           <div className="shrink-0">
-            <Button onClick={() => signInWithGoogle('student')} size="sm">
+            <Button
+              onClick={() => signInWithGoogle('student')}
+              size="sm"
+              className="px-3 text-xs sm:px-4 sm:text-sm"
+            >
               {copy.signInCta}
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-14 space-y-16">
+      <main className="mx-auto max-w-6xl xl:max-w-7xl px-3.5 py-6 sm:px-6 sm:py-10 lg:py-14 space-y-12 sm:space-y-16">
         {/* Hero Split */}
-        <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
+        <section className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
             <div className="space-y-5">
               {/* Workspace toolbar language + theme switch */}
@@ -125,7 +129,7 @@ export function LandingView() {
                 </div>
               </div>
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl leading-[1.15] [text-wrap:balance]">
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl leading-[1.15] [text-wrap:balance]">
                 {copy.landingTitle}
               </h1>
 
@@ -195,8 +199,8 @@ export function LandingView() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="h-full overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-              <div className="relative h-full min-h-[260px] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800">
+            <div className="h-full overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 sm:p-3">
+              <div className="relative h-full min-h-[210px] sm:min-h-[280px] lg:min-h-[340px] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800">
                 <img
                   src={HERO_ILLUSTRATION_URL}
                   alt="Student solving homework step by step with Teach2Reach AI"
@@ -221,7 +225,7 @@ export function LandingView() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             {steps.map((label, idx) => (
               <Card
                 key={label}
@@ -248,7 +252,7 @@ export function LandingView() {
         </section>
 
         {/* 3 Core Pillars */}
-        <section id="features" className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <section id="features" className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
           <Card>
             <CardContent className="p-6 pt-6 space-y-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">

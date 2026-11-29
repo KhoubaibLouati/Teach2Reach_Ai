@@ -458,7 +458,7 @@ export function ExerciseLessonView({
               {aiCourses.length}
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {aiCourses.slice(0, 3).map((saved) => {
               const active = savedCourseId === saved.id;
               return (
@@ -498,7 +498,7 @@ export function ExerciseLessonView({
         <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
           {copy.samplesTitle}
         </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {samples.map((sample, idx) => (
             <button
               key={idx}
@@ -525,10 +525,10 @@ export function ExerciseLessonView({
 
       {/* Input Card */}
       <Card>
-        <CardContent className="p-5 pt-5 sm:p-7 sm:pt-7">
+        <CardContent className="p-4 pt-4 sm:p-7 sm:pt-7">
           <form onSubmit={handleGenerateLesson} className="space-y-5">
             {/* Input mode toggle + Language + Grade level */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-2">
                 <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                   {language === 'ar' ? 'طريقة الإدخال' : 'Mode d’entrée'}
@@ -591,7 +591,7 @@ export function ExerciseLessonView({
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 sm:col-span-2 lg:col-span-1">
                 <label
                   htmlFor="lesson-grade-level"
                   className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
@@ -730,6 +730,7 @@ export function ExerciseLessonView({
               <Button
                 type="submit"
                 size="lg"
+                className="w-full sm:w-auto"
                 disabled={generating || extracting || !safeExerciseText.trim()}
               >
                 {generating ? (
@@ -960,6 +961,7 @@ export function ExerciseLessonView({
                 </div>
                 <Button
                   type="submit"
+                  className="w-full sm:w-auto"
                   disabled={askingFollowUp || !safeFollowUpQuestion.trim()}
                 >
                   {askingFollowUp ? (

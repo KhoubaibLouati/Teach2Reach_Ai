@@ -193,7 +193,7 @@ export function GuidedLearningView({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -18, scale: 0.9 }}
             transition={{ duration: 0.25 }}
-            className="fixed bottom-24 right-6 z-50 flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg"
+            className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-8 end-4 sm:end-6 z-50 flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg"
           >
             <Zap className="h-4 w-4 text-amber-300" />
             <span className="tabular-nums">+{xpBurst.amount} XP</span>
@@ -226,7 +226,7 @@ export function GuidedLearningView({
 
       {/* Problem Prompt Header & 6-Step Progress Bar */}
       <Card>
-        <CardContent className="p-5 pt-5 sm:p-6 sm:pt-6 space-y-4">
+        <CardContent className="p-4 pt-4 sm:p-6 sm:pt-6 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
@@ -268,7 +268,7 @@ export function GuidedLearningView({
             </div>
             <Progress value={progressPercent} />
 
-            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 sm:gap-2">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-6 sm:gap-2">
               {stepNames.map((label, idx) => {
                 const unlocked = idx <= exercise.currentStep;
                 const active = idx === viewingStep;
@@ -312,7 +312,7 @@ export function GuidedLearningView({
         transition={{ duration: 0.2 }}
       >
         <Card>
-          <CardContent className="p-6 pt-6 sm:p-8 sm:pt-8 space-y-6">
+          <CardContent className="p-4 pt-4 sm:p-6 sm:pt-6 lg:p-8 lg:pt-8 space-y-5 sm:space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div
@@ -346,7 +346,7 @@ export function GuidedLearningView({
               {!isCompleted &&
                 isViewingLatestUnlocked &&
                 !isFinalSolutionStep && (
-                  <div className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2">
+                  <div className="flex w-full sm:w-auto items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2">
                     <div className="relative flex h-11 w-11 items-center justify-center shrink-0">
                       <svg className="h-11 w-11 -rotate-90" viewBox="0 0 44 44">
                         <circle
@@ -451,6 +451,7 @@ export function GuidedLearningView({
                     variant="outline"
                     disabled={saving}
                     onClick={() => handleAdvance('skip')}
+                    className="w-full sm:w-auto"
                   >
                     <FastForward className="h-4 w-4" />
                     <span>{copy.skipTimerBtn}</span>
@@ -464,6 +465,7 @@ export function GuidedLearningView({
                     onClick={() =>
                       handleAdvance(isLastGuidanceStep ? 'complete' : 'next')
                     }
+                    className="w-full sm:w-auto"
                   >
                     <span>
                       {isLastGuidanceStep ? copy.completeBtn : copy.nextStepBtn}

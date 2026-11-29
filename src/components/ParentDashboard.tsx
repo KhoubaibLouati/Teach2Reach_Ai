@@ -211,7 +211,7 @@ export function ParentDashboard() {
       {/* Executive Parent Banner */}
       <section
         id="overview"
-        className="rounded-3xl border border-indigo-200/70 dark:border-indigo-900/60 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white"
+        className="rounded-3xl border border-indigo-200/70 dark:border-indigo-900/60 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-5 sm:p-7 lg:p-8 text-white"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5">
@@ -243,7 +243,7 @@ export function ParentDashboard() {
       {/* Linked Children Selector & Link Form */}
       <section id="children">
         <Card className="border-slate-200 dark:border-slate-800">
-          <CardContent className="p-5 pt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <CardContent className="p-4 pt-4 sm:p-5 sm:pt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Users className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -293,20 +293,20 @@ export function ParentDashboard() {
 
             <form
               onSubmit={handleLinkChild}
-              className="flex flex-col gap-2 sm:flex-row sm:items-center"
+              className="flex w-full lg:w-auto flex-col gap-2 sm:flex-row sm:items-center"
             >
               <Input
                 type="email"
                 value={childEmailInput}
                 onChange={(e) => setChildEmailInput(e.target.value)}
                 placeholder={copy.parentAddChildPlaceholder}
-                className="sm:w-64"
+                className="w-full sm:w-64"
               />
               <Button
                 type="submit"
                 size="sm"
                 disabled={linkingChild}
-                className="bg-indigo-600 hover:bg-indigo-500 shadow-[0_3px_0_0_#3730a3]"
+                className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 shadow-[0_3px_0_0_#3730a3]"
               >
                 <UserPlus className="h-4 w-4" />
                 <span>{copy.parentAddChildBtn}</span>
@@ -333,31 +333,31 @@ export function ParentDashboard() {
       ) : (
         <>
           {/* 4 Dedicated Parent Dashboard Cards: Level, XP, Completed Exercises, Weekly Progress & Streak */}
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Card>
-              <CardContent className="p-5 pt-5 space-y-1.5">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <CardContent className="p-3.5 pt-3.5 sm:p-5 sm:pt-5 space-y-1.5 min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   {copy.parentLevelLabel}
                 </p>
-                <p className="text-2xl font-extrabold text-indigo-700 dark:text-indigo-400 tabular-nums">
+                <p className="text-lg sm:text-2xl font-extrabold text-indigo-700 dark:text-indigo-400 tabular-nums truncate">
                   {copy.levelLabel} {summary.student.level}
                 </p>
                 <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 tabular-nums">
-                  <Zap className="h-3.5 w-3.5 text-amber-500" />
+                  <Zap className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                   {summary.student.xp} XP
                 </p>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-5 pt-5 space-y-1.5">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <CardContent className="p-3.5 pt-3.5 sm:p-5 sm:pt-5 space-y-1.5 min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   {copy.parentCompletedCount}
                 </p>
-                <p className="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                <p className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                   {summary.metrics.completedExercises}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 tabular-nums truncate">
                   {summary.metrics.completionRate}% ·{' '}
                   {summary.metrics.practiceAttempts} {copy.practiceModeBadge}
                 </p>
@@ -365,26 +365,26 @@ export function ParentDashboard() {
             </Card>
 
             <Card>
-              <CardContent className="p-5 pt-5 space-y-1.5">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <CardContent className="p-3.5 pt-3.5 sm:p-5 sm:pt-5 space-y-1.5 min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   {copy.parentWeeklyTimeCard}
                 </p>
-                <p className="text-2xl font-extrabold text-slate-900 dark:text-white font-mono-tabular">
+                <p className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white font-mono-tabular truncate">
                   {formatDuration(summary.metrics.weeklyLearningSeconds)}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 tabular-nums truncate">
                   {formatDuration(summary.metrics.averageTimeSeconds)} / ex
                 </p>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-5 pt-5 space-y-2">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <CardContent className="p-3.5 pt-3.5 sm:p-5 sm:pt-5 space-y-2 min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   {copy.streakLabel}
                 </p>
-                <p className="text-2xl font-extrabold text-slate-900 dark:text-white inline-flex items-center gap-1.5 tabular-nums">
-                  <Flame className="h-5 w-5 text-amber-500" />
+                <p className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white inline-flex items-center gap-1.5 tabular-nums truncate">
+                  <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500 shrink-0" />
                   <span>
                     {summary.student.streakDays} {copy.daysUnit}
                   </span>
@@ -398,7 +398,7 @@ export function ParentDashboard() {
           </div>
 
           {/* 2 Responsive Charts: XP Progress & Weekly Progress */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">
@@ -494,7 +494,7 @@ export function ParentDashboard() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex h-48 items-end justify-between gap-3 pt-4">
+                <div className="flex h-44 sm:h-48 items-end justify-between gap-2 sm:gap-3 pt-4">
                   {summary.weeklySeries.map((week) => {
                     const heightPct = Math.max(
                       8,

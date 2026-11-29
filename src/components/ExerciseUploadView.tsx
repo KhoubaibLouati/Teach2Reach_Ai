@@ -121,7 +121,7 @@ export function ExerciseUploadView({
         <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
           {copy.samplesTitle}
         </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {samples.map((sample, idx) => (
             <button
               key={idx}
@@ -147,7 +147,7 @@ export function ExerciseUploadView({
       </section>
 
       <Card>
-        <CardContent className="p-5 pt-5 sm:p-7 sm:pt-7">
+        <CardContent className="p-4 pt-4 sm:p-7 sm:pt-7">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Subject selector */}
             <div className="space-y-2">
@@ -297,10 +297,16 @@ export function ExerciseUploadView({
                 variant="outline"
                 onClick={onCancel}
                 disabled={submitting}
+                className="w-full sm:w-auto"
               >
                 {copy.backToDashboard}
               </Button>
-              <Button type="submit" size="lg" disabled={submitting}>
+              <Button
+                type="submit"
+                size="lg"
+                disabled={submitting}
+                className="w-full sm:w-auto"
+              >
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />

@@ -111,7 +111,7 @@ export function StudentCoursesView({
 
         {/* Interactive subject filter tabs */}
         <div
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 p-1"
+          className="flex w-full sm:w-auto sm:inline-flex flex-wrap items-center gap-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 p-1"
           role="group"
           aria-label="Course subject filter"
         >
@@ -128,7 +128,7 @@ export function StudentCoursesView({
                 key={subj}
                 type="button"
                 onClick={() => setFilter(subj)}
-                className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`min-h-[36px] flex-1 sm:flex-initial rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -146,7 +146,7 @@ export function StudentCoursesView({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+              <Sparkles className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{copy.savedAiCoursesTitle}</span>
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                 ({visibleAiCourses.length})
@@ -162,6 +162,7 @@ export function StudentCoursesView({
             variant="cobalt"
             size="sm"
             onClick={onCreateAiCourse}
+            className="w-full sm:w-auto"
           >
             <Sparkles className="h-4 w-4" />
             <span>{copy.createAiCourseBtn}</span>
@@ -170,7 +171,7 @@ export function StudentCoursesView({
 
         {visibleAiCourses.length === 0 ? (
           <Card>
-            <CardContent className="p-6 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <CardContent className="p-5 pt-5 sm:p-6 sm:pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 {copy.savedAiCoursesEmpty}
               </p>
@@ -179,6 +180,7 @@ export function StudentCoursesView({
                 variant="outline"
                 size="sm"
                 onClick={onCreateAiCourse}
+                className="w-full sm:w-auto"
               >
                 <Sparkles className="h-4 w-4" />
                 <span>{copy.createAiCourseBtn}</span>
@@ -186,7 +188,7 @@ export function StudentCoursesView({
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {visibleAiCourses.map((saved) => {
               const subjectLabel =
                 SUBJECT_LABELS[saved.subject as SubjectId]?.[language] ??
@@ -282,7 +284,7 @@ export function StudentCoursesView({
           {copy.referenceCoursesTitle}
         </h2>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visibleReferenceCourses.map((course) => (
             <Card key={course.id} className="flex flex-col justify-between">
               <CardContent className="p-6 pt-6 flex-1 flex flex-col justify-between space-y-5">
