@@ -125,3 +125,68 @@ export interface CourseModule {
   keyFormula: Record<AppLanguage, string>;
   starterPrompt: Record<AppLanguage, string>;
 }
+
+export interface ExtractedExerciseResult {
+  extractedText: string;
+  interpretationSummary: string;
+  detectedSubject: string;
+}
+
+export interface LessonConcept {
+  name: string;
+  explanation: string;
+}
+
+export interface LessonStep {
+  stepNumber: number;
+  heading: string;
+  conceptApplied: string;
+  explanation: string;
+}
+
+export interface VerifiedResourceItem {
+  kind: 'document' | 'youtube';
+  verified: boolean;
+  title: string | null;
+  url: string | null;
+  searchPhrase: string;
+}
+
+export interface ExerciseLessonPayload {
+  title: string;
+  subject: string;
+  topic: string;
+  concepts: LessonConcept[];
+  lessonCourse: {
+    overview: string;
+    corePrinciples: string[];
+    workedFormulaOrRule: string;
+    commonPitfalls: string[];
+  };
+  stepByStepExplanation: LessonStep[];
+  resources: {
+    document: VerifiedResourceItem;
+    youtube: VerifiedResourceItem;
+  };
+}
+
+export interface LessonFollowUpTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface SavedAiCourse {
+  id: number;
+  userId: number;
+  title: string;
+  subject: SubjectId | string;
+  topic: string;
+  language: AppLanguage;
+  gradeLevel: string;
+  exerciseText: string;
+  concepts: LessonConcept[];
+  lessonCourse: ExerciseLessonPayload['lessonCourse'];
+  stepByStepExplanation: LessonStep[];
+  resources: ExerciseLessonPayload['resources'];
+  createdAt: string;
+}

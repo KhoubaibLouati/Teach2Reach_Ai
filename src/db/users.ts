@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
+  aiCourses,
   exercises,
   parents,
   parentStudentLink,
@@ -8,6 +9,7 @@ import {
   userBadges,
   users,
 } from './schema.ts';
+import type { ExerciseLessonPayload } from '../services/exerciseLesson.ts';
 
 export function computeLevelFromXp(xp: number): number {
   return Math.max(1, Math.floor(xp / 150) + 1);
@@ -493,5 +495,95 @@ export async function getStudentFullSummaryByStudentId(studentId: number) {
   } catch (error) {
     console.error('Database getStudentFullSummaryByStudentId failed:', error);
     throw new Error('Failed to load child progress summary.', { cause: error });
+  }
+}
+
+export function serializeAiCourse(row: typeof aiCourses.$inferSelect) {
+  return {
+    id: row.id,
+    userId: row.userId,
+    title: row.title,
+    subject: row.subject,
+    topic: row.topic,
+    language: (row.language === 'ar' ? 'ar' : 'fr') as 'fr' | 'ar',
+    gradeLevel: row.gradeLevel,
+    exerciseText: row.exerciseText,
+    concepts: row.conceptsJson,
+    lessonCourse: row.lessonCourseJson,
+    stepByStepExplanation: row.stepsJson,
+    resources: row.resourcesJson,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export async function saveAiCourse(data: {
+  userId: number;
+  language: 'fr' | 'ar';
+  gradeLevel: string;
+  exerciseText: string;
+  lesson: ExerciseLessonPayload;
+}) {
+  try {
+    const [created] = await db
+      .insert(aiCourses)
+      .values({
+        userId: data.userId,
+        title: data.lesson.title.slice(0, 140),
+        subject: data.lesson.subject,
+        topic: data.lesson.topic.slice(0, 200),
+        language: data.language,
+        gradeLevel: data.gradeLevel.slice(0, 32),
+        exerciseText: data.exerciseText,
+        conceptsJson: data.lesson.concepts,
+        lessonCourseJson: data.lesson.lessonCourse,
+        stepsJson: data.lesson.stepByStepExplanation,
+        resourcesJson: data.lesson.resources,
+      })
+      .returning();
+    return serializeAiCourse(created);
+  } catch (error) {
+    console.error('Database saveAiCourse failed:', error);
+    throw new Error('Failed to save AI course.', { cause: error });
+  }
+}
+
+export async function listUserAiCourses(userId: number) {
+  try {
+    const rows = await db
+      .select()
+      .from(aiCourses)
+      .where(eq(aiCourses.userId, userId))
+      .orderBy(desc(aiCourses.createdAt));
+    return rows.map(serializeAiCourse);
+  } catch (error) {
+    console.error('Database listUserAiCourses failed:', error);
+    throw new Error('Failed to load saved AI courses.', { cause: error });
+  }
+}
+
+export async function getAiCourseById(courseId: number, userId: number) {
+  try {
+    const rows = await db
+      .select()
+      .from(aiCourses)
+      .where(and(eq(aiCourses.id, courseId), eq(aiCourses.userId, userId)))
+      .limit(1);
+    return rows[0] ? serializeAiCourse(rows[0]) : null;
+  } catch (error) {
+    console.error('Database getAiCourseById failed:', error);
+    throw new Error('Failed to load saved AI course.', { cause: error });
+  }
+}
+
+export async function deleteAiCourse(courseId: number, userId: number) {
+  try {
+    const deleted = await db
+      .delete(aiCourses)
+      .where(and(eq(aiCourses.id, courseId), eq(aiCourses.userId, userId)))
+      .returning({ id: aiCourses.id });
+    return deleted.length > 0;
+  } catch (error) {
+    console.error('Database deleteAiCourse failed:', error);
+    throw new Error('Failed to delete saved AI course.', { cause: error });
   }
 }

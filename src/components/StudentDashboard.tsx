@@ -6,6 +6,7 @@ import {
   Loader2,
   Plus,
   RotateCcw,
+  Sparkles,
   Trash2,
   Trophy,
   Zap,
@@ -20,6 +21,7 @@ import type { GuidedExercise, SubjectId } from '../types/app';
 
 interface StudentDashboardProps {
   onStartNew: () => void;
+  onOpenLessonAI: () => void;
   onOpenExercise: (exercise: GuidedExercise) => void;
   onRetryExercise: (exerciseId: number) => Promise<void>;
   onDeleteExercise: (exerciseId: number) => void;
@@ -27,6 +29,7 @@ interface StudentDashboardProps {
 
 export function StudentDashboard({
   onStartNew,
+  onOpenLessonAI,
   onOpenExercise,
   onRetryExercise,
   onDeleteExercise,
@@ -104,6 +107,16 @@ export function StudentDashboard({
                 </p>
               </div>
             </div>
+
+            <Button
+              variant="cobalt"
+              onClick={onOpenLessonAI}
+              size="lg"
+              className="w-full sm:w-auto"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>{copy.lessonAICtaDashboard}</span>
+            </Button>
 
             <Button onClick={onStartNew} size="lg" className="w-full sm:w-auto">
               <Plus className="h-4 w-4" />

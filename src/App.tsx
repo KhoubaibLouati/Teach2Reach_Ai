@@ -7,6 +7,7 @@ import {
   Moon,
   PlusCircle,
   ShieldCheck,
+  Sparkles,
   Sun,
 } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
@@ -16,6 +17,7 @@ import { LandingView } from './components/LandingView';
 import { StudentDashboard } from './components/StudentDashboard';
 import { StudentCoursesView } from './components/StudentCoursesView';
 import { ExerciseUploadView } from './components/ExerciseUploadView';
+import { ExerciseLessonView } from './components/ExerciseLessonView';
 import { GuidedLearningView } from './components/GuidedLearningView';
 import { ParentDashboard } from './components/ParentDashboard';
 import { Button } from './components/ui/button';
@@ -63,6 +65,7 @@ function StudentExperience({
     logout,
     exercises,
     setExercises,
+    aiCourses,
     apiFetch,
   } = useAuth();
 
@@ -84,8 +87,14 @@ function StudentExperience({
   const activeExercise =
     exercises.find((e) => e.id === activeExerciseId) ?? null;
 
+  const lessonMatch = pathname.match(/^\/student\/lesson\/(\d+)$/);
+  const activeSavedCourseId = lessonMatch ? Number(lessonMatch[1]) : null;
+  const activeSavedCourse =
+    aiCourses.find((c) => c.id === activeSavedCourseId) ?? null;
+
   const isDashboard = pathname === '/student/dashboard';
   const isCourses = pathname === '/student/courses';
+  const isLesson = pathname === '/student/lesson' || Boolean(lessonMatch);
   const isUpload = pathname === '/student/upload';
   const isGuided = Boolean(exerciseMatch);
 
@@ -184,6 +193,17 @@ function StudentExperience({
             </button>
             <button
               type="button"
+              onClick={() => navigate('/student/lesson')}
+              className={`whitespace-nowrap shrink-0 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer ${
+                isLesson
+                  ? 'text-slate-900 dark:text-white font-bold underline underline-offset-8 decoration-emerald-600 decoration-2'
+                  : ''
+              }`}
+            >
+              {copy.navLessonAI}
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setCoursePrefill(null);
                 navigate('/student/upload');
@@ -265,7 +285,24 @@ function StudentExperience({
       {/* Student Content */}
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         {isCourses && (
-          <StudentCoursesView onPracticeCourse={handlePracticeCourse} />
+          <StudentCoursesView
+            onPracticeCourse={handlePracticeCourse}
+            onOpenSavedCourse={(courseId) =>
+              navigate(`/student/lesson/${courseId}`)
+            }
+            onCreateAiCourse={() => navigate('/student/lesson')}
+          />
+        )}
+
+        {isLesson && (
+          <ExerciseLessonView
+            selectedCourse={activeSavedCourse}
+            onSelectCourse={(courseId) =>
+              navigate(`/student/lesson/${courseId}`)
+            }
+            onOpenCourses={() => navigate('/student/courses')}
+            onBack={() => navigate('/student/dashboard')}
+          />
         )}
 
         {isUpload && (
@@ -291,6 +328,7 @@ function StudentExperience({
               setCoursePrefill(null);
               navigate('/student/upload');
             }}
+            onOpenLessonAI={() => navigate('/student/lesson')}
             onOpenExercise={handleOpenExercise}
             onRetryExercise={handleRetryExercise}
             onDeleteExercise={handleDeleteExercise}
@@ -301,7 +339,7 @@ function StudentExperience({
       {/* Mobile Bottom Navigation (Student Only) */}
       <nav
         aria-label="Student mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 grid h-16 grid-cols-3 items-center border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 grid h-16 grid-cols-4 items-center border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md md:hidden"
       >
         <button
           type="button"
@@ -313,7 +351,7 @@ function StudentExperience({
           }`}
         >
           <LayoutDashboard className="h-5 w-5" />
-          <span className="truncate max-w-[100px]">{copy.navDashboard}</span>
+          <span className="truncate max-w-[82px]">{copy.navDashboard}</span>
         </button>
 
         <button
@@ -326,7 +364,20 @@ function StudentExperience({
           }`}
         >
           <BookOpen className="h-5 w-5" />
-          <span className="truncate max-w-[100px]">{copy.navCourses}</span>
+          <span className="truncate max-w-[82px]">{copy.navCourses}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/student/lesson')}
+          className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer ${
+            isLesson
+              ? 'text-emerald-700 dark:text-emerald-400'
+              : 'text-slate-500 dark:text-slate-400'
+          }`}
+        >
+          <Sparkles className="h-5 w-5" />
+          <span className="truncate max-w-[82px]">{copy.navLessonAI}</span>
         </button>
 
         <button
@@ -342,7 +393,7 @@ function StudentExperience({
           }`}
         >
           <PlusCircle className="h-5 w-5" />
-          <span className="truncate max-w-[100px]">{copy.navUpload}</span>
+          <span className="truncate max-w-[82px]">{copy.navUpload}</span>
         </button>
       </nav>
     </div>

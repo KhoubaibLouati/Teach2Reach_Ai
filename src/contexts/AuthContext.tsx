@@ -4,6 +4,7 @@ import { auth, googleAuthProvider } from '../lib/firebase';
 import type {
   AppLanguage,
   GuidedExercise,
+  SavedAiCourse,
   StudentProfile,
   UserBadge,
   UserRole,
@@ -14,6 +15,7 @@ interface AuthContextValue {
   profile: StudentProfile | null;
   exercises: GuidedExercise[];
   badges: UserBadge[];
+  aiCourses: SavedAiCourse[];
   loading: boolean;
   authError: string | null;
   language: AppLanguage;
@@ -25,6 +27,7 @@ interface AuthContextValue {
   refreshData: () => Promise<void>;
   apiFetch: <T = unknown>(url: string, options?: RequestInit) => Promise<T>;
   setExercises: React.Dispatch<React.SetStateAction<GuidedExercise[]>>;
+  setAiCourses: React.Dispatch<React.SetStateAction<SavedAiCourse[]>>;
   setProfile: React.Dispatch<React.SetStateAction<StudentProfile | null>>;
   setBadges: React.Dispatch<React.SetStateAction<UserBadge[]>>;
 }
@@ -36,6 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [exercises, setExercises] = useState<GuidedExercise[]>([]);
   const [badges, setBadges] = useState<UserBadge[]>([]);
+  const [aiCourses, setAiCourses] = useState<SavedAiCourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [language, setLanguageState] = useState<AppLanguage>('fr');
@@ -45,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = language;
+    document.documentElement.lang = language === 'ar' ? 'ar-TN' : 'fr';
   }, [language]);
 
   useEffect(() => {
@@ -116,6 +120,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setProfile(data.user);
         setExercises(data.exercises || []);
         setBadges(data.badges || []);
+        setAiCourses(data.aiCourses || []);
         if (data.user?.preferredLang === 'ar' || data.user?.preferredLang === 'fr') {
           setLanguageState(data.user.preferredLang);
         }
@@ -139,6 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setProfile(null);
         setExercises([]);
         setBadges([]);
+        setAiCourses([]);
       }
       setLoading(false);
     });
@@ -194,6 +200,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         profile,
         exercises,
         badges,
+        aiCourses,
         loading,
         authError,
         language,
@@ -205,6 +212,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         refreshData,
         apiFetch,
         setExercises,
+        setAiCourses,
         setProfile,
         setBadges,
       }}

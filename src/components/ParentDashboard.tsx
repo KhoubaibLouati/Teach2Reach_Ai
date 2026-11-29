@@ -608,7 +608,9 @@ export function ParentDashboard() {
                           </p>
                         </div>
                         <span className="font-mono-tabular text-slate-500 dark:text-slate-400 shrink-0">
-                          {new Date(item.createdAt).toLocaleDateString()}
+                          {new Date(item.createdAt).toLocaleDateString(
+                            language === 'ar' ? 'ar-TN-u-nu-latn' : 'fr-FR'
+                          )}
                         </span>
                       </div>
                     ))}

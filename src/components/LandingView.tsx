@@ -216,7 +216,7 @@ export function LandingView() {
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               {language === 'ar'
-                ? 'كل خطوة تظهر منفصلة مع مؤقّت ٣٠ ثانية ومكافأة XP'
+                ? 'كل خطوة تظهر منفصلة مع مؤقّت 30 ثانية ومكافأة XP'
                 : 'Chaque étape est affichée séparément avec minuteur de 30s et bonus XP'}
             </p>
           </div>

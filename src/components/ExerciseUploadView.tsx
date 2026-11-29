@@ -53,7 +53,7 @@ export function ExerciseUploadView({
     if (file.size > 4 * 1024 * 1024) {
       setErrorMsg(
         language === 'ar'
-          ? 'حجم الصورة يتجاوز ٤ ميجابايت.'
+          ? 'حجم الصورة يتجاوز 4 ميجابايت.'
           : 'La photo dépasse la limite de 4 Mo.'
       );
       return;

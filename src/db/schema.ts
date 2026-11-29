@@ -2,12 +2,18 @@ import { relations } from 'drizzle-orm';
 import {
   boolean,
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+import type {
+  ExerciseLessonPayload,
+  LessonConcept,
+  LessonStep,
+} from '../services/exerciseLesson.ts';
 
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
@@ -115,6 +121,28 @@ export const userBadges = pgTable(
   (table) => [uniqueIndex('user_badge_unique_idx').on(table.userId, table.badgeKey)]
 );
 
+export const aiCourses = pgTable('ai_courses', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id')
+    .references(() => users.id)
+    .notNull(),
+  title: text('title').notNull(),
+  subject: text('subject').notNull().default('math'),
+  topic: text('topic').notNull(),
+  language: text('language').notNull().default('fr'),
+  gradeLevel: text('grade_level').notNull().default('12 ans'),
+  exerciseText: text('exercise_text').notNull(),
+  conceptsJson: jsonb('concepts_json').$type<LessonConcept[]>().notNull(),
+  lessonCourseJson: jsonb('lesson_course_json')
+    .$type<ExerciseLessonPayload['lessonCourse']>()
+    .notNull(),
+  stepsJson: jsonb('steps_json').$type<LessonStep[]>().notNull(),
+  resourcesJson: jsonb('resources_json')
+    .$type<ExerciseLessonPayload['resources']>()
+    .notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 export const usersRelations = relations(users, ({ one, many }) => ({
   parentProfile: one(parents, {
     fields: [users.id],
@@ -126,6 +154,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   }),
   exercises: many(exercises),
   badges: many(userBadges),
+  aiCourses: many(aiCourses),
 }));
 
 export const parentsRelations = relations(parents, ({ one, many }) => ({
@@ -168,6 +197,13 @@ export const exercisesRelations = relations(exercises, ({ one }) => ({
 export const userBadgesRelations = relations(userBadges, ({ one }) => ({
   student: one(users, {
     fields: [userBadges.userId],
+    references: [users.id],
+  }),
+}));
+
+export const aiCoursesRelations = relations(aiCourses, ({ one }) => ({
+  student: one(users, {
+    fields: [aiCourses.userId],
     references: [users.id],
   }),
 }));

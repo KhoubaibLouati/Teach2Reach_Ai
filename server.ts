@@ -14,14 +14,18 @@ import {
   awardBadgesIfEligible,
   computeLevelFromXp,
   createExercise,
+  deleteAiCourse,
   ensureStudentRecord,
+  getAiCourseById,
   getExerciseById,
   getLinkedParentEmailsForStudent,
   getStudentFullSummaryByStudentId,
   linkParentToStudentByEmail,
   listLinkedChildrenForParent,
+  listUserAiCourses,
   listUserBadges,
   listUserExercises,
+  saveAiCourse,
   unlinkParentFromStudent,
   updateUserProfile,
 } from './src/db/users.ts';
@@ -31,6 +35,13 @@ import {
   sendExerciseCompletedNotification,
   sendParentSummaryReport,
 } from './src/services/notifications.ts';
+import {
+  answerLessonFollowUp,
+  extractExerciseTextFromImage,
+  generateExerciseLesson,
+  toWesternDigits,
+  type LessonFollowUpTurn,
+} from './src/services/exerciseLesson.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -68,7 +79,7 @@ async function generateGuidedExercisePayload(params: {
 
   const targetLanguageLabel =
     params.language === 'ar'
-      ? 'Modern Standard Arabic (clear, encouraging, age-appropriate for 9-15 years old)'
+      ? 'Modern Standard Arabic (clear, encouraging, age-appropriate for 9-15 years old in Tunisia — ALWAYS write numbers using Western digits 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, NEVER Eastern Arabic-Indic digits ٠-٩)'
       : 'French (clear, encouraging, age-appropriate for 9-15 years old)';
 
   const practiceNote =
@@ -156,7 +167,7 @@ Student exercise prompt: ${params.promptText || 'See attached homework image and
   });
 
   const rawJson = (response.text ?? '{}').trim();
-  return JSON.parse(rawJson) as {
+  const parsed = JSON.parse(rawJson) as {
     title: string;
     extractedQuestion: string;
     detectedSubject: string;
@@ -166,6 +177,17 @@ Student exercise prompt: ${params.promptText || 'See attached homework image and
     checkpointQuestion: string;
     partialSolutionText: string;
     finalSolutionText: string;
+  };
+  return {
+    ...parsed,
+    title: toWesternDigits(parsed.title),
+    extractedQuestion: toWesternDigits(parsed.extractedQuestion),
+    ruleText: toWesternDigits(parsed.ruleText),
+    hint1Text: toWesternDigits(parsed.hint1Text),
+    hint2Text: toWesternDigits(parsed.hint2Text),
+    checkpointQuestion: toWesternDigits(parsed.checkpointQuestion),
+    partialSolutionText: toWesternDigits(parsed.partialSolutionText),
+    finalSolutionText: toWesternDigits(parsed.finalSolutionText),
   };
 }
 
@@ -288,16 +310,19 @@ async function startServer() {
           user: dbUser,
           exercises: [],
           badges: [],
+          aiCourses: [],
         });
       }
-      const [userExercises, badges] = await Promise.all([
+      const [userExercises, badges, aiCourses] = await Promise.all([
         listUserExercises(dbUser.id),
         listUserBadges(dbUser.id),
+        listUserAiCourses(dbUser.id),
       ]);
       res.json({
         user: dbUser,
         exercises: userExercises,
         badges,
+        aiCourses,
       });
     } catch (error: unknown) {
       const message =
@@ -675,6 +700,245 @@ async function startServer() {
       } catch (error: unknown) {
         console.error('Delete exercise error:', error);
         res.status(500).json({ error: 'Failed to delete exercise' });
+      }
+    }
+  );
+
+  app.post(
+    '/api/lessons/extract',
+    requireAuth,
+    requireRole('student'),
+    async (req: AuthRequest, res) => {
+      try {
+        if (!process.env.GEMINI_API_KEY) {
+          return res.status(500).json({
+            error: 'GEMINI_API_KEY is not configured on the server.',
+          });
+        }
+        const body = req.body ?? {};
+        const language = body.language === 'ar' ? 'ar' : 'fr';
+        const imageBase64 =
+          typeof body.imageBase64 === 'string' ? body.imageBase64 : '';
+        const imageMimeType =
+          typeof body.imageMimeType === 'string'
+            ? body.imageMimeType
+            : 'image/jpeg';
+
+        if (!imageBase64.trim()) {
+          return res.status(400).json({
+            error:
+              language === 'ar'
+                ? 'يرجى رفع صورة التمرين أولاً.'
+                : 'Veuillez importer une photo de votre exercice.',
+          });
+        }
+
+        const result = await extractExerciseTextFromImage({
+          ai,
+          imageBase64,
+          imageMimeType,
+          language,
+        });
+
+        res.json(result);
+      } catch (error: unknown) {
+        console.error('Lesson image extraction error:', error);
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Unable to extract exercise text from image.';
+        res.status(502).json({ error: message });
+      }
+    }
+  );
+
+  app.post(
+    '/api/lessons/generate',
+    requireAuth,
+    requireRole('student'),
+    async (req: AuthRequest, res) => {
+      try {
+        if (!process.env.GEMINI_API_KEY) {
+          return res.status(500).json({
+            error: 'GEMINI_API_KEY is not configured on the server.',
+          });
+        }
+        const dbUser = req.dbUser!;
+        const body = req.body ?? {};
+        const language = body.language === 'ar' ? 'ar' : 'fr';
+        const exerciseText =
+          typeof body.exerciseText === 'string' ? body.exerciseText.trim() : '';
+        const gradeLevel =
+          typeof body.gradeLevel === 'string' && body.gradeLevel.trim()
+            ? body.gradeLevel.trim().slice(0, 32)
+            : `${dbUser.studentAge} ans`;
+
+        if (!exerciseText) {
+          return res.status(400).json({
+            error:
+              language === 'ar'
+                ? 'يرجى كتابة نص التمرين أو مراجعة النص المستخرج أولاً.'
+                : "Veuillez saisir ou vérifier l'énoncé de l'exercice.",
+          });
+        }
+
+        const lesson = await generateExerciseLesson({
+          ai,
+          exerciseText,
+          language,
+          gradeLevel,
+          fetchImpl: globalThis.fetch,
+        });
+
+        const savedCourse = await saveAiCourse({
+          userId: dbUser.id,
+          language,
+          gradeLevel,
+          exerciseText,
+          lesson,
+        });
+
+        res.status(201).json({ lesson, savedCourse });
+      } catch (error: unknown) {
+        console.error('Generate exercise lesson error:', error);
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Unable to generate lesson right now.';
+        res.status(502).json({ error: message });
+      }
+    }
+  );
+
+  app.get(
+    '/api/courses',
+    requireAuth,
+    requireRole('student'),
+    async (req: AuthRequest, res) => {
+      try {
+        const dbUser = req.dbUser!;
+        const aiCourses = await listUserAiCourses(dbUser.id);
+        res.json({ aiCourses });
+      } catch (error: unknown) {
+        console.error('List saved AI courses error:', error);
+        res.status(500).json({ error: 'Failed to load saved AI courses' });
+      }
+    }
+  );
+
+  app.get(
+    '/api/courses/:id',
+    requireAuth,
+    requireRole('student'),
+    async (req: AuthRequest, res) => {
+      try {
+        const dbUser = req.dbUser!;
+        const courseId = Number(req.params.id);
+        if (!Number.isInteger(courseId) || courseId <= 0) {
+          return res.status(400).json({ error: 'Invalid course ID' });
+        }
+        const course = await getAiCourseById(courseId, dbUser.id);
+        if (!course) {
+          return res.status(404).json({ error: 'Saved course not found' });
+        }
+        res.json({ course });
+      } catch (error: unknown) {
+        console.error('Get saved AI course error:', error);
+        res.status(500).json({ error: 'Failed to load saved course' });
+      }
+    }
+  );
+
+  app.delete(
+    '/api/courses/:id',
+    requireAuth,
+    requireRole('student'),
+    async (req: AuthRequest, res) => {
+      try {
+        const dbUser = req.dbUser!;
+        const courseId = Number(req.params.id);
+        if (!Number.isInteger(courseId) || courseId <= 0) {
+          return res.status(400).json({ error: 'Invalid course ID' });
+        }
+        const deleted = await deleteAiCourse(courseId, dbUser.id);
+        if (!deleted) {
+          return res.status(404).json({ error: 'Saved course not found' });
+        }
+        res.json({ deleted: true, id: courseId });
+      } catch (error: unknown) {
+        console.error('Delete saved AI course error:', error);
+        res.status(500).json({ error: 'Failed to delete saved course' });
+      }
+    }
+  );
+
+  app.post(
+    '/api/lessons/follow-up',
+    requireAuth,
+    requireRole('student'),
+    async (req: AuthRequest, res) => {
+      try {
+        if (!process.env.GEMINI_API_KEY) {
+          return res.status(500).json({
+            error: 'GEMINI_API_KEY is not configured on the server.',
+          });
+        }
+        const body = req.body ?? {};
+        const language = body.language === 'ar' ? 'ar' : 'fr';
+        const exerciseText =
+          typeof body.exerciseText === 'string' ? body.exerciseText.trim() : '';
+        const question =
+          typeof body.question === 'string' ? body.question.trim() : '';
+        const lesson = body.lesson ?? {};
+
+        if (!exerciseText || !question) {
+          return res.status(400).json({
+            error:
+              language === 'ar'
+                ? 'يرجى إدخال نص التمرين والسؤال معاً.'
+                : "L'énoncé de l'exercice et la question sont requis.",
+          });
+        }
+
+        const history: LessonFollowUpTurn[] = Array.isArray(body.history)
+          ? body.history
+              .filter(
+                (item: unknown): item is LessonFollowUpTurn =>
+                  Boolean(item) &&
+                  typeof item === 'object' &&
+                  ((item as LessonFollowUpTurn).role === 'user' ||
+                    (item as LessonFollowUpTurn).role === 'assistant') &&
+                  typeof (item as LessonFollowUpTurn).content === 'string'
+              )
+              .slice(-8)
+          : [];
+
+        const result = await answerLessonFollowUp({
+          ai,
+          exerciseText,
+          lessonSummary: {
+            topic: typeof lesson.topic === 'string' ? lesson.topic : '',
+            lessonOverview:
+              typeof lesson.lessonCourse?.overview === 'string'
+                ? lesson.lessonCourse.overview
+                : '',
+            concepts: Array.isArray(lesson.concepts)
+              ? lesson.concepts.slice(0, 8)
+              : [],
+          },
+          history,
+          question,
+          language,
+        });
+
+        res.json(result);
+      } catch (error: unknown) {
+        console.error('Lesson follow-up error:', error);
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Unable to answer follow-up question right now.';
+        res.status(502).json({ error: message });
       }
     }
   );
